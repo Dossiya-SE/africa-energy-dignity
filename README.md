@@ -1,5 +1,11 @@
 # Africa Energy Dignity
 
+## Scientific abstract
+
+**Scope and maturity:** Energy systems engineering · pre-alpha platform.
+
+Develops a systems-engineering foundation for energy access, productive capability, critical-service continuity, and resilience in Sub-Saharan Africa. Energy balances, geospatial evidence, constrained multi-objective design, and provenance guide the software architecture. The current contribution is a pre-alpha data and application foundation, not a validated continental optimizer or field deployment.
+
 ## Open Energy Sovereignty Modeling and Rapid Deployment Engineering for Sub-Saharan Africa
 
 [![AED application](https://github.com/Dossiya-SE/africa-energy-dignity/actions/workflows/python-app.yml/badge.svg)](https://github.com/Dossiya-SE/africa-energy-dignity/actions/workflows/python-app.yml)
