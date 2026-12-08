@@ -28,3 +28,16 @@ def test_assumption_can_be_recorded_without_external_source():
     )
 
     indicator.validate()
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("direction", "unknown"), ("evidence_status", "verified"), ("source", "   ")],
+)
+def test_invalid_indicator_metadata_is_rejected(field, value):
+    kwargs = dict(
+        code="E", name="Energy", definition="Delivered energy", unit="kWh",
+        direction="higher_is_better", evidence_status="observed", source="source-id",
+    )
+    kwargs[field] = value
+    with pytest.raises(ValueError):
+        Indicator(**kwargs).validate()
