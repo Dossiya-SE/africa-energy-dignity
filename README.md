@@ -1,67 +1,23 @@
 # Africa Energy Dignity
 
-## Scientific abstract
+A pre-alpha systems-engineering platform for energy access, productive capability and critical-service continuity in Sub-Saharan Africa. Energy balances, geospatial evidence and constrained design guide development.
 
-**Scope and maturity:** Energy systems engineering · pre-alpha platform.
+## Implemented capabilities
 
-Develops a systems-engineering foundation for energy access, productive capability, critical-service continuity, and resilience in Sub-Saharan Africa. Energy balances, geospatial evidence, constrained multi-objective design, and provenance guide the software architecture. The current contribution is a pre-alpha data and application foundation, not a validated continental optimizer or field deployment.
-
-[![AED application](https://github.com/Dossiya-SE/africa-energy-dignity/actions/workflows/python-app.yml/badge.svg)](https://github.com/Dossiya-SE/africa-energy-dignity/actions/workflows/python-app.yml)
-![stage](https://img.shields.io/badge/stage-pre--alpha-orange)
-
-<p align="center"><img src="docs/assets/aed-mathematical-system.svg" width="100%" alt="AED evidence, energy physics, resilience, optimization and deployment architecture" /></p>
-
-## Mathematical engineering core
-
-Energy balance:
-
-```math
-P_{gen}+P_{import}+P_{dis}=P_{load}+P_{loss}+P_{ch}+P_{export}.
-```
-
-Coupled resilience model class:
-
-```math
-\dot x=f(x,u,\eta;\theta),\qquad S(t)=w^Tx(t).
-```
-
-Multi-objective design principle:
-
-```math
-\min_d [C(d),E(d),T(d),Risk(d)],
-\qquad
-\max_d [Service(d),Resilience(d),Sovereignty(d)].
-```
-
-A rapid-deployment clock can be decomposed as
-
-```math
-T_{impact}=T_{diagnosis}+T_{design}+T_{approval}+T_{finance}+T_{procurement}+T_{construction}+T_{commissioning}.
-```
-
-The optimization objective is **not** minimum time alone; reliability, affordability, safety, maintainability, environmental constraints and local capability remain admissibility conditions.
-
-## What exists today
-
-| Implemented evidence | Verification |
+| Component | Verification method |
 |---|---|
-| canonical schemas + data contracts | schema validators |
-| PostgreSQL/PostGIS + Alembic migrations | CI migration against PostGIS |
-| geospatial/evidence registries | repository + geospatial validation |
-| Python backend/API foundation | imports + compile + pytest |
-| web application foundation | lint + typecheck + tests + build |
-| governance, authorship, citation metadata | committed control documents |
-| provenance/licensing rules | controlled registers |
+| Data schemas and evidence registries | Schema and geospatial validation |
+| PostgreSQL/PostGIS and Alembic | Migration checks |
+| Python backend and API foundation | Imports, compilation and pytest |
+| Web application foundation | Lint, type checking, tests and build |
 
-**Not yet claimed:** production continental optimizer, validated investment recommendations, field deployment, causal productive-impact results, continent-wide coverage.
+## Engineering framework
 
-## Evidence flow
+The mathematical framework includes power balance, coupled service dynamics and multi-objective design under reliability, affordability, safety, maintainability and environmental constraints. See [mathematical framework](docs/mathematical-framework.md) and [scientific foundation](docs/scientific-foundation.md) for formulations and assumptions.
 
-`source → provenance → canonical variable → model input → derived/model result → uncertainty/sensitivity → validation → decision`
+The platform is not a validated continental optimizer. Investment recommendations, field deployment, productive-impact estimates and continent-wide coverage remain unestablished.
 
-Every major value should be distinguishable as **observed**, **official/published**, **derived**, **model output**, **expert judgment**, **scenario**, **design target**, or **planned**.
-
-## Verification ≠ validation
+## Verification
 
 ```bash
 make install
@@ -75,16 +31,10 @@ make web-test
 make web-build
 ```
 
-Successful execution of these checks supports repository and software consistency. Real-world model validity requires calibrated data, external/out-of-sample checks and explicit uncertainty analysis.
+These are software checks; real-world validity requires calibrated inputs, external evaluation and uncertainty analysis.
 
-## Systems-engineering reference
+[Setup](PROJECT_SETUP.md) · [Verification and validation](docs/verification-validation.md) · [Governance](GOVERNANCE.md) · [Contributing](CONTRIBUTING.md).
 
-AED uses **ISO/IEC/IEEE 15288:2023** as a life-cycle process reference and **W3C PROV-O** as a future provenance-interoperability reference. Neither reference is presented as certification.
+ISO/IEC/IEEE 15288:2023 is a life-cycle reference; W3C PROV-O is a prospective interoperability reference. Neither implies certification.
 
-## Technical entry points
-
-[`docs/mathematical-framework.md`](docs/mathematical-framework.md) · [`docs/verification-validation.md`](docs/verification-validation.md) · [`docs/scientific-foundation.md`](docs/scientific-foundation.md) · [`PROJECT_SETUP.md`](PROJECT_SETUP.md) · [`GOVERNANCE.md`](GOVERNANCE.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
-
-## Project leadership
-
-**Founder and Lead Systems Engineer:** [Dossiya Dakou](https://github.com/Dossiya-SE) · **ORCID:** [0009-0004-1071-9948](https://orcid.org/0009-0004-1071-9948)
+**Founder and Lead Systems Engineer:** [Dossiya Dakou](https://github.com/Dossiya-SE) · [ORCID](https://orcid.org/0009-0004-1071-9948).
