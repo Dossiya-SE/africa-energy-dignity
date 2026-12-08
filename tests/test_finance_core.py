@@ -548,3 +548,30 @@ def test_llcr_rejects_basis_mismatch_or_missing_loan_life_cfads():
     )
     assert missing.status == "invalid_inputs"
     assert missing.diagnostics["missing_periods"] == [2]
+
+
+def test_irr_grid_respects_strictly_positive_requested_domain():
+    result = internal_rate_of_return(
+        [Decimal("-100"), Decimal("100")],
+        lower_bound=Decimal("0.1"), upper_bound=Decimal("0.5"),
+    )
+    assert result.status == "no_root"
+    assert result.value is None
+    assert result.diagnostics["roots"] == []
+
+
+def test_irr_does_not_certify_single_detected_candidate_for_nonconventional_flows():
+    # NPV polynomial (q-1)*(q-1/2)^2, q=1/(1+r): r=0 and r=1.
+    values = [Decimal("-0.25"), Decimal("1.25"), Decimal("-2"), Decimal("1")]
+    assert periodic_npv(values, Decimal("0")) == 0
+    assert periodic_npv(values, Decimal("1")) == 0
+    result = internal_rate_of_return(values)
+    assert result.status in ("non_convergent", "multiple_roots")
+    assert result.value is None
+    assert result.diagnostics["cash_flow_sign_changes"] == 3
+
+
+def test_irr_rejects_nonfinite_domain_and_tolerance():
+    values = [Decimal("-100"), Decimal("110")]
+    assert internal_rate_of_return(values, lower_bound=Decimal("NaN")).status == "invalid_cashflows"
+    assert internal_rate_of_return(values, tolerance=Decimal("NaN")).status == "invalid_cashflows"

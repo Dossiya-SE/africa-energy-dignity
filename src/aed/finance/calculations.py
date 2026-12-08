@@ -99,8 +99,10 @@ def _irr_scan_grid(lower: Decimal, upper: Decimal, points: int) -> list[Decimal]
         Decimal(str(math.expm1(lower_log + (upper_log - lower_log) * i / points)))
         for i in range(points + 1)
     }
-    rates.update({lower, ZERO, upper})
-    return sorted(rates)
+    rates.update({lower, upper})
+    if lower <= ZERO <= upper:
+        rates.add(ZERO)
+    return sorted(rate for rate in rates if lower <= rate <= upper)
 
 
 def _bisect_irr_root(
@@ -146,7 +148,7 @@ def internal_rate_of_return(
     scan_points: int = IRR_SCAN_POINTS,
     max_iterations: int = IRR_MAX_ITERATIONS,
 ) -> IRRResult:
-    """Find every admissible IRR in a bounded domain and return one only if unique."""
+    """Detect bounded IRR candidates; return a scalar only when uniqueness is certified."""
     method = "deterministic_bracketed_solver"
     values = tuple(cash_flows)
     base_diagnostics = {
@@ -157,6 +159,9 @@ def internal_rate_of_return(
     if (
         not _finite_decimal_values(values)
         or len(values) < 2
+        or not lower_bound.is_finite()
+        or not upper_bound.is_finite()
+        or not tolerance.is_finite()
         or lower_bound <= -ONE
         or upper_bound <= lower_bound
         or tolerance <= ZERO
@@ -167,7 +172,7 @@ def internal_rate_of_return(
             value=None,
             status="invalid_cashflows",
             method=method,
-            tolerance=tolerance if tolerance > ZERO else IRR_TOLERANCE,
+            tolerance=tolerance if tolerance.is_finite() and tolerance > ZERO else IRR_TOLERANCE,
             iterations=0,
             warnings=[
                 "IRR requires finite periodic cash flows and a valid solver domain."
@@ -187,6 +192,10 @@ def internal_rate_of_return(
             diagnostics=base_diagnostics,
         )
 
+    # Descartes' rule applies to the polynomial in q=1/(1+r)>0.
+    # Ignore zero coefficients. One sign variation permits at most one positive root.
+    signs = [value > ZERO for value in values if value != ZERO]
+    sign_changes = sum(a != b for a, b in zip(signs, signs[1:]))
     scale = max(abs(value) for value in values)
     residual_tolerance = max(Decimal("1e-18"), scale * Decimal("1e-12"))
     grid = _irr_scan_grid(lower_bound, upper_bound, scan_points)
@@ -237,6 +246,8 @@ def internal_rate_of_return(
 
     diagnostics = {
         **base_diagnostics,
+        "cash_flow_sign_changes": sign_changes,
+        "root_search_exhaustive": False,
         "bracket_count": len(brackets),
         "failed_brackets": failed_brackets,
         "residual_tolerance": residual_tolerance,
@@ -244,6 +255,16 @@ def internal_rate_of_return(
         "residuals": [record[1] for record in deduplicated],
     }
     iterations = sum(record[2] for record in deduplicated)
+    if len(deduplicated) == 1 and (sign_changes != 1 or failed_brackets):
+        return IRRResult(
+            value=None,
+            status="non_convergent",
+            method=method,
+            tolerance=tolerance,
+            iterations=iterations,
+            warnings=["A candidate was detected, but uniqueness is not certified; repeated or closely spaced roots may be missed."],
+            diagnostics=diagnostics,
+        )
     if len(deduplicated) == 1:
         return IRRResult(
             value=deduplicated[0][0],
@@ -260,7 +281,7 @@ def internal_rate_of_return(
             method=method,
             tolerance=tolerance,
             iterations=iterations,
-            warnings=["More than one economically admissible IRR exists."],
+            warnings=["Multiple admissible IRR candidates detected; the scan is not exhaustive."],
             diagnostics=diagnostics,
         )
     if failed_brackets:
@@ -279,7 +300,7 @@ def internal_rate_of_return(
         method=method,
         tolerance=tolerance,
         iterations=0,
-        warnings=["No IRR was found inside the documented solver domain."],
+        warnings=["No IRR was found inside the documented solver domain. A finite grid cannot exclude repeated or closely spaced roots."],
         diagnostics=diagnostics,
     )
 
