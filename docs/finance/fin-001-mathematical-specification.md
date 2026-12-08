@@ -131,7 +131,7 @@ FIN-001.1 uses the bounded admissible domain:
 
 The domain corresponds to rates from approximately `-99.9999%` to `1000%`. A root outside the domain is not asserted by this formula version.
 
-The search grid contains `8,192` intervals uniform in `log(1+r)`, plus explicit lower bound, zero and upper bound points. This improves deterministic coverage near `r = -1` while retaining positive-rate coverage.
+The search grid contains `8,192` intervals uniform in `log(1+r)`, plus explicit lower and upper bounds and zero only when it lies inside the requested domain. This improves deterministic coverage near `r = -1` while retaining positive-rate coverage.
 
 ### 7.3 Root solver
 
@@ -152,16 +152,16 @@ period basis = annual
 method = deterministic_bracketed_solver
 ```
 
-No single-start Newton–Raphson method is permitted.
+No single-start Newton–Raphson method is permitted. A finite sign-change scan cannot guarantee detection of even-multiplicity or closely spaced roots. Write NPV as a polynomial in `q=1/(1+r)>0`. Descartes' rule of signs bounds its positive roots by the number of sign changes in the nonzero cash-flow coefficients. The scalar result is certified only for one sign change, one validated candidate and no failed brackets. Multiple sign changes with one detected candidate are inconclusive, not evidence of uniqueness.
 
 ### 7.4 IRR statuses
 
 ```text
-unique_root       exactly one admissible validated root
+unique_root       one admissible validated root with uniqueness certified
 no_root           no root found inside the documented domain
-multiple_roots    more than one admissible validated root
+multiple_roots    more than one admissible validated candidate (not exhaustive)
 invalid_cashflows sign or numeric preconditions fail
-non_convergent    one or more detected brackets fail to converge
+non_convergent    bracket convergence or uniqueness certification failed
 ```
 
 A scalar `value` is returned only for `unique_root`. For `multiple_roots`, `value = null` and all validated candidates and residuals are returned in diagnostics.
