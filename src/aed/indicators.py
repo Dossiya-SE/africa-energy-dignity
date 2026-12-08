@@ -40,7 +40,16 @@ class Indicator:
             raise ValueError("Indicator definition is required.")
         if not self.unit.strip():
             raise ValueError("Indicator unit is required.")
-        if self.evidence_status in {"observed", "published", "derived"} and not self.source:
+        if self.direction not in {"higher_is_better", "lower_is_better", "target"}:
+            raise ValueError("Invalid indicator direction.")
+        if self.evidence_status not in {
+            "observed", "published", "derived", "assumed", "scenario",
+            "expert_judgment", "unverified",
+        }:
+            raise ValueError("Invalid evidence status.")
+        if self.evidence_status in {"observed", "published", "derived"} and (
+            not self.source or not self.source.strip()
+        ):
             raise ValueError(
                 f"A source is required for evidence status '{self.evidence_status}'."
             )
