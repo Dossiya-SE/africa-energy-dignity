@@ -146,7 +146,12 @@ def internal_rate_of_return(
     scan_points: int = IRR_SCAN_POINTS,
     max_iterations: int = IRR_MAX_ITERATIONS,
 ) -> IRRResult:
-    """Find every admissible IRR in a bounded domain and return one only if unique."""
+    """Detect sampled or sign-bracketed IRRs in a bounded domain.
+
+    A finite grid cannot certify all roots: even-multiplicity or closely spaced
+    roots may be missed. Status labels describe detected roots, not a proof of
+    global existence or uniqueness for arbitrary cash flows.
+    """
     method = "deterministic_bracketed_solver"
     values = tuple(cash_flows)
     base_diagnostics = {
